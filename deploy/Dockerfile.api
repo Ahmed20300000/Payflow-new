@@ -1,0 +1,23 @@
+# syntax=docker/dockerfile:1
+# ----------------------------------------------------------------------------
+# PayFlow API server (Express). Build context = repository root.
+# The esbuild step produces a single self-contained bundle (dist/index.mjs),
+# so the runtime image needs Node only — no node_modules.
+# ----------------------------------------------------------------------------
+
+# ---------- builder ----------
+FROM node:24-slim AS builder
+RUN corepack enable
+WORKDIR /repo
+COPY . .
+RUN pnpm install --frozen-lockfile
+RUN pnpm --filter @workspace/api-server run build
+
+# ---------- runtime ----------
+FROM node:24-slim AS runtime
+WORKDIR /app
+ENV NODE_ENV=production
+ENV PORT=8080
+COPY --from=builder /repo/artifacts/api-server/dist ./dist
+EXPOSE 8080
+CMD ["node", "--enable-source-maps", "dist/index.mjs"]

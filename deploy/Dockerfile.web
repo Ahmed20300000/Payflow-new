@@ -1,0 +1,21 @@
+# syntax=docker/dockerfile:1
+# ----------------------------------------------------------------------------
+# PayFlow web (aqar-finance SPA) served by Caddy with automatic HTTPS.
+# Caddy also reverse-proxies /api/* and /api-dev-server/* to the API container.
+# Build context = repository root.
+# ----------------------------------------------------------------------------
+
+# ---------- builder ----------
+FROM node:24-slim AS builder
+RUN corepack enable
+WORKDIR /repo
+COPY . .
+RUN pnpm install --frozen-lockfile
+# BASE_PATH=/ → the app owns the root URL. PORT is only used by the dev server
+# but vite.config reads it, so we pass a harmless value at build time.
+RUN BASE_PATH=/ PORT=18090 pnpm --filter @workspace/aqar-finance run build
+
+# ---------- runtime ----------
+FROM caddy:2-alpine
+COPY --from=builder /repo/artifacts/aqar-finance/dist/public /srv
+COPY deploy/Caddyfile /etc/caddy/Caddyfile

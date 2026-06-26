@@ -1,0 +1,367 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-border: hsl(var(--border));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --font-sans: var(--app-font-sans);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  --background: 0 0% 100%;
+  --foreground: 240 5% 18%;
+  --border: 240 5% 90%;
+  --card: 240 5% 96%;
+  --card-foreground: 240 5% 18%;
+  --primary: 240 5% 18%;
+  --primary-foreground: 0 0% 100%;
+  --muted: 240 5% 96%;
+  --muted-foreground: 240 4% 56%;
+  --destructive: 0 0% 10%;
+  --destructive-foreground: 0 0% 100%;
+  --accent: 0 0% 94%;
+  --accent-foreground: 0 0% 10%;
+  /* Latin: Alpineo (matches Prime Tech) | Arabic: Tajawal → Cairo */
+  --app-font-sans: 'Alpineo', 'Tajawal', 'Cairo', 'IBM Plex Sans Arabic', 'Segoe UI', sans-serif;
+  --radius: 0.75rem;
+
+  /* Responsive sidebar width */
+  --sidebar-w: 264px;
+  --sidebar-w-collapsed: 68px;
+
+  /* Mobile bottom navigation + iOS safe areas */
+  --bottom-nav-h: 62px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+}
+
+@layer base {
+  * { @apply border-border box-border; }
+
+  html, body, #root {
+    height: 100%;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  html, body {
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  img, picture, video {
+    max-width: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--app-font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    /* Force Western (Latin) numerals — prevent Arabic-Indic digits */
+    -webkit-locale: "en-SA";
+  }
+
+  /* Override Arabic-Indic unicode block with Latin look */
+  @font-face {
+    font-family: 'ArabicNumFix';
+    src: local('Cairo');
+    unicode-range: U+0660-U+0669, U+066B-U+066C;
+    font-display: block;
+  }
+
+  /* Smooth scrollbar */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #d1d5db transparent;
+  }
+  *::-webkit-scrollbar { width: 5px; height: 5px; }
+  *::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 99px; }
+}
+
+/* ── Responsive layout helpers ────────────────────────────────────────────── */
+
+/* Sidebar hidden on mobile by default, shown on desktop */
+.sidebar-desktop {
+  display: flex;
+}
+.sidebar-mobile-trigger {
+  display: none;
+}
+.topbar-mobile {
+  display: none;
+}
+
+/* Tablet & small laptop (≤1024px): sidebar collapses to icons */
+@media (max-width: 1024px) {
+  :root { --sidebar-w: 68px; }
+}
+
+/* Mobile (≤768px): sidebar hidden, show topbar + hamburger */
+@media (max-width: 768px) {
+  .sidebar-desktop {
+    display: none !important;
+  }
+  .sidebar-mobile-trigger {
+    display: flex;
+  }
+  .topbar-mobile {
+    display: flex !important;
+  }
+}
+
+/* Content padding responsive */
+.page-content {
+  padding: 28px 24px;
+}
+@media (max-width: 1024px) {
+  .page-content {
+    padding: 22px 18px;
+  }
+}
+@media (max-width: 768px) {
+  .page-content {
+    padding: 16px 14px calc(16px + var(--bottom-nav-h) + var(--safe-bottom));
+  }
+  /* Docs section stays edge-to-edge but must clear the fixed bottom nav. */
+  .page-content.page-content-docs {
+    padding: 0 0 calc(var(--bottom-nav-h) + var(--safe-bottom)) 0 !important;
+  }
+}
+/* Docs section: edge-to-edge — no outer padding so the file-type stat
+   cards and the documents table can use the full available width
+   below the sidebar. */
+.page-content-docs {
+  padding: 0 !important;
+}
+
+/* Responsive grids */
+.grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+@media (max-width: 1024px) {
+  .grid-4 { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 640px) {
+  .grid-4 { grid-template-columns: 1fr; }
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+@media (max-width: 640px) {
+  .grid-2 { grid-template-columns: 1fr; }
+}
+
+/* Bilingual text helpers */
+[lang="ar"] {
+  font-family: 'Cairo', 'Alpineo', 'Plus Jakarta Sans', sans-serif;
+  direction: rtl;
+}
+[lang="en"] {
+  font-family: 'Alpineo', 'Plus Jakarta Sans', 'Cairo', sans-serif;
+  direction: ltr;
+  display: inline;
+}
+
+/* Touch targets on mobile */
+@media (max-width: 768px) {
+  button, a {
+    min-height: 40px;
+    min-width: 40px;
+  }
+}
+
+
+/* ── Print styles ────────────────────────────────────────────────────────── */
+@media print {
+  aside, .sidebar-desktop, .topbar-mobile, button { display: none !important; }
+  body { background: #fff !important; color: #000 !important; }
+  table { border-collapse: collapse; width: 100%; font-size: 11px; }
+  th, td { border: 1px solid #000 !important; padding: 6px 8px; }
+  thead tr { background: #000 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page-content { padding: 0 !important; }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* ── Global icon tone ────────────────────────────────────────────────────
+   Soft light-gray default for every lucide icon across the app, instead
+   of the harsh black they would otherwise inherit from the dark text
+   color. Inline `style={{ color: ... }}` on individual icons (status
+   badges, pastel chips, etc.) still wins because it's specificity 1,0,0
+   beats this rule.
+
+   Exceptions: icons inside primary buttons (white text on dark/colored
+   background) must NOT be greyed — we set them back to `inherit` so they
+   pick up the button's own `color: #fff`. We catch them three ways:
+   1. The shared `.aq-pri` marker class on tagged primary buttons.
+   2. Inline `color: #fff` / `color: #ffffff` declared on the button
+      element itself (the React serializer renders the value with one
+      space after the colon).
+   3. The dark-themed PayflowAI gradient send button (handles its own
+      color via `currentColor` already, but listed here for clarity). */
+svg.lucide {
+  color: #9a9a9a;
+}
+.aq-pri svg.lucide,
+/* React applies inline styles via element.style[prop] = value, so the
+   browser normalizes hex colors to rgb() in the serialized style
+   attribute. We match BOTH forms to survive any browser variation. */
+button[style*="color: #fff"] svg.lucide,
+button[style*="color:#fff"] svg.lucide,
+button[style*="color: #ffffff"] svg.lucide,
+button[style*="color:#ffffff"] svg.lucide,
+button[style*="color: rgb(255, 255, 255)"] svg.lucide,
+button[style*="color:rgb(255,255,255)"] svg.lucide,
+/* Off-white text colors used on dark surfaces (e.g. dark-mode Moon toggle
+   uses #f4f4f5 zinc-100) — keep their icons inheriting the light text. */
+button[style*="color: #f4f4f5"] svg.lucide,
+button[style*="color:#f4f4f5"] svg.lucide,
+button[style*="color: rgb(244, 244, 245)"] svg.lucide,
+button[style*="color:rgb(244,244,245)"] svg.lucide,
+button[style*="color: #fafafa"] svg.lucide,
+button[style*="color:#fafafa"] svg.lucide,
+button[style*="color: rgb(250, 250, 250)"] svg.lucide,
+button[style*="color:rgb(250,250,250)"] svg.lucide {
+  color: inherit;
+}
+
+/* The light-gray primary CTA (background #ececec) introduced when we moved
+   away from black buttons. Its dark text (#1f1f1f) needs the icon to match
+   so the icon doesn't disappear into the gray background. We match both
+   the hex form and rgb form because React's inline-style serializer can
+   produce either depending on the property. */
+button[style*="color: #1f1f1f"] svg.lucide,
+button[style*="color:#1f1f1f"] svg.lucide,
+button[style*="color: rgb(31, 31, 31)"] svg.lucide,
+button[style*="color:rgb(31,31,31)"] svg.lucide {
+  color: inherit;
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+   Dark mode (الوضع الليلي)
+   ────────────────────────────────────────────────────────────────────────
+   Pages were authored with hard-coded light card backgrounds (#fff, #fafafa,
+   #ececec) and dark text. Rather than refactor every page, dark mode is
+   delivered via CSS attribute selectors that target the actual inline-style
+   patterns React serializes into the DOM. React normalizes hex shorthand
+   like '#fff' → 'rgb(255, 255, 255)' so we match against the rgb form.
+
+   Color map (light → dark, tuned to match a monochrome dashboard reference):
+     #ffffff (cards)      → #18181b
+     #fafafa (alt surface)→ #1f1f22
+     #f0f0f0 / #f5f5f7    → #232328
+     #ececec (button bg)  → #2a2a2e
+     #000 / #1f1f1f       → #f4f4f5  (primary text)
+     #6a6a6a / #555 / #444→ #a1a1aa  (secondary text)
+     #888 / #9a9a9a       → #71717a  (muted text)
+     light borders        → #2e2e33
+
+   The sidebar is OUTSIDE .app-content-shell and keeps its native dark theme.
+   These overrides intentionally do NOT touch pastel accent colors (HIGH pink,
+   MEDIUM peach, LOW lavender icon circles, GuardianshipPayments lavender) so
+   the brand identity is preserved across light and dark modes. */
+
+.app-content-shell[data-theme="dark"] {
+  background: #0a0a0a !important;
+}
+
+/* ── Surface backgrounds ────────────────────────────────────────────────── */
+.app-content-shell[data-theme="dark"] [style*="background: rgb(255, 255, 255)"],
+.app-content-shell[data-theme="dark"] [style*="background-color: rgb(255, 255, 255)"] {
+  background: #18181b !important;
+}
+.app-content-shell[data-theme="dark"] [style*="background: rgb(250, 250, 250)"],
+.app-content-shell[data-theme="dark"] [style*="background-color: rgb(250, 250, 250)"] {
+  background: #1f1f22 !important;
+}
+.app-content-shell[data-theme="dark"] [style*="background: rgb(245, 245, 245)"],
+.app-content-shell[data-theme="dark"] [style*="background-color: rgb(245, 245, 245)"],
+.app-content-shell[data-theme="dark"] [style*="background: rgb(245, 245, 247)"],
+.app-content-shell[data-theme="dark"] [style*="background-color: rgb(245, 245, 247)"],
+.app-content-shell[data-theme="dark"] [style*="background: rgb(247, 247, 247)"],
+.app-content-shell[data-theme="dark"] [style*="background-color: rgb(247, 247, 247)"],
+.app-content-shell[data-theme="dark"] [style*="background: rgb(240, 240, 240)"],
+.app-content-shell[data-theme="dark"] [style*="background-color: rgb(240, 240, 240)"],
+.app-content-shell[data-theme="dark"] [style*="background: rgb(249, 250, 251)"],
+.app-content-shell[data-theme="dark"] [style*="background-color: rgb(249, 250, 251)"] {
+  background: #232328 !important;
+}
+.app-content-shell[data-theme="dark"] [style*="background: rgb(236, 236, 236)"],
+.app-content-shell[data-theme="dark"] [style*="background-color: rgb(236, 236, 236)"] {
+  background: #2a2a2e !important;
+}
+
+/* ── Text colors ────────────────────────────────────────────────────────── */
+.app-content-shell[data-theme="dark"] [style*="color: rgb(0, 0, 0)"],
+.app-content-shell[data-theme="dark"] [style*="color: rgb(31, 31, 31)"],
+.app-content-shell[data-theme="dark"] [style*="color: rgb(42, 42, 46)"] {
+  color: #f4f4f5 !important;
+}
+.app-content-shell[data-theme="dark"] [style*="color: rgb(106, 106, 106)"],
+.app-content-shell[data-theme="dark"] [style*="color: rgb(85, 85, 85)"],
+.app-content-shell[data-theme="dark"] [style*="color: rgb(68, 68, 68)"],
+.app-content-shell[data-theme="dark"] [style*="color: rgb(82, 82, 91)"],
+.app-content-shell[data-theme="dark"] [style*="color: rgb(102, 102, 102)"],
+.app-content-shell[data-theme="dark"] [style*="color: rgb(90, 90, 90)"] {
+  color: #a1a1aa !important;
+}
+.app-content-shell[data-theme="dark"] [style*="color: rgb(136, 136, 136)"],
+.app-content-shell[data-theme="dark"] [style*="color: rgb(154, 154, 154)"],
+.app-content-shell[data-theme="dark"] [style*="color: rgb(170, 170, 170)"],
+.app-content-shell[data-theme="dark"] [style*="color: rgb(189, 189, 189)"],
+.app-content-shell[data-theme="dark"] [style*="color: rgb(200, 200, 200)"],
+.app-content-shell[data-theme="dark"] [style*="color: rgb(204, 204, 204)"],
+.app-content-shell[data-theme="dark"] [style*="color: rgb(221, 221, 221)"] {
+  color: #71717a !important;
+}
+
+/* ── Borders (border / borderTop / borderBottom shorthand) ──────────────
+   Border selectors are intersected with a `border` substring requirement so
+   they don't accidentally match elements that use these grays for unrelated
+   properties (e.g., backgrounds or shadows). */
+.app-content-shell[data-theme="dark"] [style*="border"][style*="rgb(232, 232, 232)"],
+.app-content-shell[data-theme="dark"] [style*="border"][style*="rgb(232, 232, 236)"],
+.app-content-shell[data-theme="dark"] [style*="border"][style*="rgb(216, 216, 216)"],
+.app-content-shell[data-theme="dark"] [style*="border"][style*="rgb(224, 224, 224)"],
+.app-content-shell[data-theme="dark"] [style*="border"][style*="rgb(228, 228, 231)"],
+.app-content-shell[data-theme="dark"] [style*="border"][style*="rgb(229, 229, 229)"],
+.app-content-shell[data-theme="dark"] [style*="border"][style*="rgb(238, 238, 238)"],
+.app-content-shell[data-theme="dark"] [style*="border"][style*="rgb(242, 242, 242)"] {
+  border-color: #2e2e33 !important;
+}
+
+/* ── Active filter pill (light gray bg + dark text) keeps contrast ─────── */
+.app-content-shell[data-theme="dark"] [style*="background: rgb(236, 236, 236)"][style*="color: rgb(31, 31, 31)"],
+.app-content-shell[data-theme="dark"] [style*="background-color: rgb(236, 236, 236)"][style*="color: rgb(31, 31, 31)"] {
+  background: #3f3f46 !important;
+  color: #f4f4f5 !important;
+}
+
+/* ── Tables: alternate row striping that uses #fafafa already covered ──── */
+/* ── Subtle focus rings / hover states using #f9f9fb / #f5f5f5 covered ─── */

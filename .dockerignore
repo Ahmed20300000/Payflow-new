@@ -1,0 +1,11 @@
+**/node_modules
+**/dist
+**/.tsbuildinfo
+**/*.tsbuildinfo
+.git
+.local
+.agents
+.cache
+**/*.log
+artifacts/mockup-sandbox/.vite
+deploy/.env

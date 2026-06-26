@@ -1,0 +1,802 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: Prime Tech ERP API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: dashboard
+    description: Dashboard KPIs and analytics
+  - name: inventory
+    description: Inventory management
+  - name: purchases
+    description: Purchase orders
+  - name: sales
+    description: Sales orders
+  - name: customers
+    description: Customer management
+  - name: suppliers
+    description: Supplier management
+  - name: employees
+    description: HR / Employee management
+  - name: finance
+    description: Finance and accounting
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /dashboard/kpis:
+    get:
+      operationId: getDashboardKpis
+      tags: [dashboard]
+      summary: Get dashboard KPIs
+      responses:
+        "200":
+          description: KPI data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardKpis"
+
+  /dashboard/sales-chart:
+    get:
+      operationId: getDashboardSalesChart
+      tags: [dashboard]
+      summary: Get sales chart data
+      responses:
+        "200":
+          description: Sales chart data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SalesChartPoint"
+
+  /inventory:
+    get:
+      operationId: listInventory
+      tags: [inventory]
+      summary: List inventory items
+      responses:
+        "200":
+          description: List of inventory items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/InventoryItem"
+    post:
+      operationId: createInventoryItem
+      tags: [inventory]
+      summary: Create inventory item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateInventoryItem"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InventoryItem"
+
+  /inventory/{id}:
+    put:
+      operationId: updateInventoryItem
+      tags: [inventory]
+      summary: Update inventory item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateInventoryItem"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InventoryItem"
+    delete:
+      operationId: deleteInventoryItem
+      tags: [inventory]
+      summary: Delete inventory item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /purchases:
+    get:
+      operationId: listPurchases
+      tags: [purchases]
+      summary: List purchase orders
+      responses:
+        "200":
+          description: List of purchases
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PurchaseOrder"
+    post:
+      operationId: createPurchase
+      tags: [purchases]
+      summary: Create purchase order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePurchaseOrder"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PurchaseOrder"
+
+  /purchases/{id}:
+    put:
+      operationId: updatePurchase
+      tags: [purchases]
+      summary: Update purchase order
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePurchaseOrder"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PurchaseOrder"
+    delete:
+      operationId: deletePurchase
+      tags: [purchases]
+      summary: Delete purchase order
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /sales:
+    get:
+      operationId: listSales
+      tags: [sales]
+      summary: List sales orders
+      responses:
+        "200":
+          description: List of sales
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SalesOrder"
+    post:
+      operationId: createSale
+      tags: [sales]
+      summary: Create sales order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSalesOrder"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SalesOrder"
+
+  /customers:
+    get:
+      operationId: listCustomers
+      tags: [customers]
+      summary: List customers
+      responses:
+        "200":
+          description: List of customers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Customer"
+    post:
+      operationId: createCustomer
+      tags: [customers]
+      summary: Create customer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCustomer"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+
+  /suppliers:
+    get:
+      operationId: listSuppliers
+      tags: [suppliers]
+      summary: List suppliers
+      responses:
+        "200":
+          description: List of suppliers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Supplier"
+    post:
+      operationId: createSupplier
+      tags: [suppliers]
+      summary: Create supplier
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSupplier"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Supplier"
+
+  /employees:
+    get:
+      operationId: listEmployees
+      tags: [employees]
+      summary: List employees
+      responses:
+        "200":
+          description: List of employees
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Employee"
+    post:
+      operationId: createEmployee
+      tags: [employees]
+      summary: Create employee
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateEmployee"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Employee"
+
+  /finance/transactions:
+    get:
+      operationId: listTransactions
+      tags: [finance]
+      summary: List financial transactions
+      responses:
+        "200":
+          description: List of transactions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Transaction"
+    post:
+      operationId: createTransaction
+      tags: [finance]
+      summary: Create transaction
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTransaction"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required: [status]
+
+    DashboardKpis:
+      type: object
+      properties:
+        totalRevenue:
+          type: number
+        totalExpenses:
+          type: number
+        netProfit:
+          type: number
+        totalOrders:
+          type: integer
+        pendingPurchases:
+          type: integer
+        totalEmployees:
+          type: integer
+        lowStockItems:
+          type: integer
+        totalCustomers:
+          type: integer
+      required:
+        - totalRevenue
+        - totalExpenses
+        - netProfit
+        - totalOrders
+        - pendingPurchases
+        - totalEmployees
+        - lowStockItems
+        - totalCustomers
+
+    SalesChartPoint:
+      type: object
+      properties:
+        month:
+          type: string
+        revenue:
+          type: number
+        expenses:
+          type: number
+      required: [month, revenue, expenses]
+
+    InventoryItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        productName:
+          type: string
+        productNameAr:
+          type: string
+        modelNumber:
+          type: string
+        purchasePrice:
+          type: number
+        sellingPrice:
+          type: number
+        quantity:
+          type: integer
+        category:
+          type: string
+        status:
+          type: string
+          enum: [in_stock, low_stock, out_of_stock]
+        supplierId:
+          type: integer
+          nullable: true
+        createdAt:
+          type: string
+      required:
+        - id
+        - productName
+        - productNameAr
+        - modelNumber
+        - purchasePrice
+        - sellingPrice
+        - quantity
+        - category
+        - status
+        - createdAt
+
+    CreateInventoryItem:
+      type: object
+      properties:
+        productName:
+          type: string
+        productNameAr:
+          type: string
+        modelNumber:
+          type: string
+        purchasePrice:
+          type: number
+        sellingPrice:
+          type: number
+        quantity:
+          type: integer
+        category:
+          type: string
+        status:
+          type: string
+          enum: [in_stock, low_stock, out_of_stock]
+        supplierId:
+          type: integer
+          nullable: true
+      required:
+        - productName
+        - productNameAr
+        - modelNumber
+        - purchasePrice
+        - sellingPrice
+        - quantity
+        - category
+        - status
+
+    PurchaseOrder:
+      type: object
+      properties:
+        id:
+          type: integer
+        orderNumber:
+          type: string
+        productName:
+          type: string
+        productNameAr:
+          type: string
+        modelNumber:
+          type: string
+        purchasePrice:
+          type: number
+        quantity:
+          type: integer
+        totalAmount:
+          type: number
+        supplierId:
+          type: integer
+          nullable: true
+        supplierName:
+          type: string
+        status:
+          type: string
+          enum: [pending, approved, received, cancelled]
+        orderDate:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - orderNumber
+        - productName
+        - productNameAr
+        - modelNumber
+        - purchasePrice
+        - quantity
+        - totalAmount
+        - supplierName
+        - status
+        - orderDate
+        - createdAt
+
+    CreatePurchaseOrder:
+      type: object
+      properties:
+        productName:
+          type: string
+        productNameAr:
+          type: string
+        modelNumber:
+          type: string
+        purchasePrice:
+          type: number
+        quantity:
+          type: integer
+        supplierId:
+          type: integer
+          nullable: true
+        supplierName:
+          type: string
+        status:
+          type: string
+          enum: [pending, approved, received, cancelled]
+        orderDate:
+          type: string
+      required:
+        - productName
+        - productNameAr
+        - modelNumber
+        - purchasePrice
+        - quantity
+        - supplierName
+        - status
+        - orderDate
+
+    SalesOrder:
+      type: object
+      properties:
+        id:
+          type: integer
+        orderNumber:
+          type: string
+        productName:
+          type: string
+        quantity:
+          type: integer
+        unitPrice:
+          type: number
+        totalAmount:
+          type: number
+        customerId:
+          type: integer
+          nullable: true
+        customerName:
+          type: string
+        status:
+          type: string
+          enum: [pending, confirmed, shipped, delivered, cancelled]
+        orderDate:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - orderNumber
+        - productName
+        - quantity
+        - unitPrice
+        - totalAmount
+        - customerName
+        - status
+        - orderDate
+        - createdAt
+
+    CreateSalesOrder:
+      type: object
+      properties:
+        productName:
+          type: string
+        quantity:
+          type: integer
+        unitPrice:
+          type: number
+        customerId:
+          type: integer
+          nullable: true
+        customerName:
+          type: string
+        status:
+          type: string
+          enum: [pending, confirmed, shipped, delivered, cancelled]
+        orderDate:
+          type: string
+      required:
+        - productName
+        - quantity
+        - unitPrice
+        - customerName
+        - status
+        - orderDate
+
+    Customer:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        company:
+          type: string
+        address:
+          type: string
+        status:
+          type: string
+          enum: [active, inactive]
+        createdAt:
+          type: string
+      required: [id, name, email, phone, company, address, status, createdAt]
+
+    CreateCustomer:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        company:
+          type: string
+        address:
+          type: string
+        status:
+          type: string
+          enum: [active, inactive]
+      required: [name, email, phone, company, address, status]
+
+    Supplier:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        company:
+          type: string
+        address:
+          type: string
+        status:
+          type: string
+          enum: [active, inactive]
+        createdAt:
+          type: string
+      required: [id, name, email, phone, company, address, status, createdAt]
+
+    CreateSupplier:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        company:
+          type: string
+        address:
+          type: string
+        status:
+          type: string
+          enum: [active, inactive]
+      required: [name, email, phone, company, address, status]
+
+    Employee:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        department:
+          type: string
+        position:
+          type: string
+        salary:
+          type: number
+        status:
+          type: string
+          enum: [active, inactive, on_leave]
+        hireDate:
+          type: string
+        createdAt:
+          type: string
+      required: [id, name, email, phone, department, position, salary, status, hireDate, createdAt]
+
+    CreateEmployee:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        department:
+          type: string
+        position:
+          type: string
+        salary:
+          type: number
+        status:
+          type: string
+          enum: [active, inactive, on_leave]
+        hireDate:
+          type: string
+      required: [name, email, phone, department, position, salary, status, hireDate]
+
+    Transaction:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [income, expense]
+        category:
+          type: string
+        description:
+          type: string
+        amount:
+          type: number
+        date:
+          type: string
+        reference:
+          type: string
+        createdAt:
+          type: string
+      required: [id, type, category, description, amount, date, reference, createdAt]
+
+    CreateTransaction:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [income, expense]
+        category:
+          type: string
+        description:
+          type: string
+        amount:
+          type: number
+        date:
+          type: string
+        reference:
+          type: string
+      required: [type, category, description, amount, date, reference]

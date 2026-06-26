@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Aqar Finance — إدارة العقارات"
+version = "1.0.0"
+id = "artifacts/aqar-finance"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18090
+
+[services.development]
+run = "pnpm --filter @workspace/aqar-finance run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/aqar-finance", "run", "build" ]
+publicDir = "artifacts/aqar-finance/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18090"
+BASE_PATH = "/"

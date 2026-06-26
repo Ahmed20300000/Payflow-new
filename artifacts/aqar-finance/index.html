@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, viewport-fit=cover" />
+    <title>عقار فاينانس — إدارة العقارات</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
+    <link rel="shortcut icon" href="/favicon.png" />
+
+    <!-- PWA / mobile app meta -->
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="PayFlow" />
+    <meta name="application-name" content="PayFlow" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <!-- Cairo + Tajawal (Arabic) + Nunito (Latin fallback) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@300;400;500;700;800;900&family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+      /* Alpineo — Primary Latin font (matches Prime Tech) — Latin + numerals only */
+      @font-face {
+        font-family: 'Alpineo';
+        src: url('https://d2xsxph8kpxj0f.cloudfront.net/310519663374370709/D5Yo5LkziPvFFskBwiNHWW/Alpineo-Medium_bdd9d0ef.woff2') format('woff2'),
+             url('https://d2xsxph8kpxj0f.cloudfront.net/310519663374370709/D5Yo5LkziPvFFskBwiNHWW/Alpineo-Medium_86517814.otf') format('opentype');
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+        unicode-range: U+0020-007F, U+00A0-00FF, U+0100-024F, U+0250-02AF, U+1E00-1EFF, U+2000-206F, U+2070-209F, U+20A0-20CF, U+2100-214F, U+FB00-FB06;
+      }
+      @font-face {
+        font-family: 'Alpineo';
+        src: url('https://d2xsxph8kpxj0f.cloudfront.net/310519663374370709/D5Yo5LkziPvFFskBwiNHWW/Alpineo-Medium_bdd9d0ef.woff2') format('woff2'),
+             url('https://d2xsxph8kpxj0f.cloudfront.net/310519663374370709/D5Yo5LkziPvFFskBwiNHWW/Alpineo-Medium_86517814.otf') format('opentype');
+        font-weight: 500;
+        font-style: normal;
+        font-display: swap;
+        unicode-range: U+0020-007F, U+00A0-00FF, U+0100-024F, U+0250-02AF, U+1E00-1EFF, U+2000-206F, U+2070-209F, U+20A0-20CF, U+2100-214F, U+FB00-FB06;
+      }
+      @font-face {
+        font-family: 'Alpineo';
+        src: url('https://d2xsxph8kpxj0f.cloudfront.net/310519663374370709/D5Yo5LkziPvFFskBwiNHWW/Alpineo-Medium_bdd9d0ef.woff2') format('woff2'),
+             url('https://d2xsxph8kpxj0f.cloudfront.net/310519663374370709/D5Yo5LkziPvFFskBwiNHWW/Alpineo-Medium_86517814.otf') format('opentype');
+        font-weight: 600;
+        font-style: normal;
+        font-display: swap;
+        unicode-range: U+0020-007F, U+00A0-00FF, U+0100-024F, U+0250-02AF, U+1E00-1EFF, U+2000-206F, U+2070-209F, U+20A0-20CF, U+2100-214F, U+FB00-FB06;
+      }
+      @font-face {
+        font-family: 'Alpineo';
+        src: url('https://d2xsxph8kpxj0f.cloudfront.net/310519663374370709/D5Yo5LkziPvFFskBwiNHWW/Alpineo-Medium_bdd9d0ef.woff2') format('woff2'),
+             url('https://d2xsxph8kpxj0f.cloudfront.net/310519663374370709/D5Yo5LkziPvFFskBwiNHWW/Alpineo-Medium_86517814.otf') format('opentype');
+        font-weight: 700;
+        font-style: normal;
+        font-display: swap;
+        unicode-range: U+0020-007F, U+00A0-00FF, U+0100-024F, U+0250-02AF, U+1E00-1EFF, U+2000-206F, U+2070-209F, U+20A0-20CF, U+2100-214F, U+FB00-FB06;
+      }
+      @font-face {
+        font-family: 'Alpineo';
+        src: url('https://d2xsxph8kpxj0f.cloudfront.net/310519663374370709/D5Yo5LkziPvFFskBwiNHWW/Alpineo-Medium_bdd9d0ef.woff2') format('woff2'),
+             url('https://d2xsxph8kpxj0f.cloudfront.net/310519663374370709/D5Yo5LkziPvFFskBwiNHWW/Alpineo-Medium_86517814.otf') format('opentype');
+        font-weight: 800;
+        font-style: normal;
+        font-display: swap;
+        unicode-range: U+0020-007F, U+00A0-00FF, U+0100-024F, U+0250-02AF, U+1E00-1EFF, U+2000-206F, U+2070-209F, U+20A0-20CF, U+2100-214F, U+FB00-FB06;
+      }
+      @font-face {
+        font-family: 'Alpineo';
+        src: url('https://d2xsxph8kpxj0f.cloudfront.net/310519663374370709/D5Yo5LkziPvFFskBwiNHWW/Alpineo-Medium_bdd9d0ef.woff2') format('woff2'),
+             url('https://d2xsxph8kpxj0f.cloudfront.net/310519663374370709/D5Yo5LkziPvFFskBwiNHWW/Alpineo-Medium_86517814.otf') format('opentype');
+        font-weight: 900;
+        font-style: normal;
+        font-display: swap;
+        unicode-range: U+0020-007F, U+00A0-00FF, U+0100-024F, U+0250-02AF, U+1E00-1EFF, U+2000-206F, U+2070-209F, U+20A0-20CF, U+2100-214F, U+FB00-FB06;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

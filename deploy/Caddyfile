@@ -1,0 +1,32 @@
+# PayFlow reverse proxy + static host with automatic HTTPS.
+# {$DOMAIN}, {$ACME_EMAIL}, {$BASIC_AUTH_USER}, {$BASIC_AUTH_HASH} are injected
+# from the environment (see docker-compose web service: env_file: .env).
+
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	# Single-owner site lock. This protects BOTH the SPA and every API route
+	# (beneficiary data + OpenAI-backed AI endpoints) from direct public access.
+	# Generate the hash with:  caddy hash-password --plaintext '<password>'
+	basic_auth {
+		{$BASIC_AUTH_USER} {$BASIC_AUTH_HASH}
+	}
+
+	# Forward every API call to the api-server container.
+	# The server mounts the same routes under BOTH prefixes, so route both.
+	@api path /api/* /api-dev-server/*
+	handle @api {
+		reverse_proxy api:8080
+	}
+
+	# Everything else is the single-page app (SPA fallback to index.html).
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}
