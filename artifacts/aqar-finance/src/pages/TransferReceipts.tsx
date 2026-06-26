@@ -801,45 +801,63 @@ export default function TransferReceipts() {
     startProgress(list.length);
     uploadSource.current = fastMode ? 'رفع سريع بالخلفية' : 'رفع يدوي';
     resetUploadStats();
+    const ingestOne = async (file: File) => {
+      try {
+        // Fast mode: do the minimum required to persist the attachment and queue
+        // AI. No pre-hash and no compression here; the browser remains usable and
+        // the background engine fills fields + rechecks logical duplicates later.
+        // Small mode keeps hash/compression so exact duplicate detection remains
+        // strongest for ordinary uploads.
+        const originalFileHash = fastMode ? null : await sha256OfBlob(file);
+        const dataUrl = fastMode ? await fileToDataUrl(file) : await readAsDataUrl(file);
+        const fileHash = fastMode ? null : await sha256OfDataUrl(dataUrl);
+        const newId = uid();
+        await putFileData(newId, dataUrl);
+        if (!fastMode) window.dispatchEvent(new CustomEvent('aqar:receipt-blob-updated', { detail: { id: newId } }));
+        const newRow: Receipt = {
+          id: newId,
+          date: '',
+          operationType: '',
+          senderName: '',
+          senderAccount: '',
+          amount: 0,
+          recipientName: '',
+          recipientAccount: '',
+          costCenter: '',
+          referenceNumber: '',
+          phone: '',
+          documentName: file.name,
+          createdAt: new Date().toISOString(),
+          aiStatus: 'pending',
+          ...(originalFileHash ? { originalFileHash } : {}),
+          ...(fileHash ? { fileHash } : {}),
+        };
+        queueRow(newRow);
+        bumpProgress();
+      } catch (err) {
+        console.error('Receipt upload error', file.name, err);
+        bumpProgress(true);
+      }
+    };
+
     try {
-      await runConcurrent(list, fastMode ? 5 : 3, async (file) => {
-        try {
-          // Fast mode: do the minimum required to persist the attachment and queue
-          // AI. No pre-hash and no compression here; the browser remains usable and
-          // the background engine fills fields + rechecks logical duplicates later.
-          // Small mode keeps hash/compression so exact duplicate detection remains
-          // strongest for ordinary uploads.
-          const originalFileHash = fastMode ? null : await sha256OfBlob(file);
-          const dataUrl = fastMode ? await fileToDataUrl(file) : await readAsDataUrl(file);
-          const fileHash = fastMode ? null : await sha256OfDataUrl(dataUrl);
-          const newId = uid();
-          await putFileData(newId, dataUrl);
-          if (!fastMode) window.dispatchEvent(new CustomEvent('aqar:receipt-blob-updated', { detail: { id: newId } }));
-          const newRow: Receipt = {
-            id: newId,
-            date: '',
-            operationType: '',
-            senderName: '',
-            senderAccount: '',
-            amount: 0,
-            recipientName: '',
-            recipientAccount: '',
-            costCenter: '',
-            referenceNumber: '',
-            phone: '',
-            documentName: file.name,
-            createdAt: new Date().toISOString(),
-            aiStatus: 'pending',
-            ...(originalFileHash ? { originalFileHash } : {}),
-            ...(fileHash ? { fileHash } : {}),
-          };
-          queueRow(newRow);
-          bumpProgress();
-        } catch (err) {
-          console.error('Receipt upload error', file.name, err);
-          bumpProgress(true);
+      if (fastMode) {
+        toast.info(`تم استلام ${list.length} ملف — يتم إدخالها على دفعات صغيرة حتى لا يتجمّد التطبيق`, { duration: 8000 });
+        const CHUNK = 20;
+        for (let i = 0; i < list.length; i += CHUNK) {
+          const chunk = list.slice(i, i + CHUNK);
+          // Keep this intentionally low for iPhone/Safari: reading many huge
+          // photos as dataURLs in parallel spikes memory and makes the app look
+          // frozen. Background sorting handles the expensive work later.
+          await runConcurrent(chunk, 1, ingestOne);
+          flushPendingRows();
+          await settlePendingWrites();
+          flushProgress();
+          await new Promise((r) => setTimeout(r, 0));
         }
-      });
+      } else {
+        await runConcurrent(list, 3, ingestOne);
+      }
     } finally {
       flushPendingRows();
       await settlePendingWrites();
