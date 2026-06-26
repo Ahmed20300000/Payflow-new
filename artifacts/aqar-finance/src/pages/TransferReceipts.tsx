@@ -778,31 +778,43 @@ export default function TransferReceipts() {
   };
 
   // ── Upload (Phase 1 — fast, NO AI) ───────────────────────────────────
-  // Bulk-uploads thousands of receipts WITHOUT calling the AI inline. Each file
-  // is compressed, its blob stored, and a SKELETAL row (empty fields, ZERO
-  // fabrication — no fake date/amount) is created with aiStatus:'pending'. The
-  // background receiptSortEngine then fills the fields with AI while the owner
-  // navigates the app (Phase 2). This keeps the upload itself fast + crash-safe
-  // and lets the owner walk away with thousands queued.
+  // Bulk-uploads thousands of receipts WITHOUT calling the AI inline. For very
+  // large selections, the priority is to ACCEPT the batch quickly and queue every
+  // receipt for the background engine; expensive pre-work (image compression +
+  // file hashes) is skipped so 1500–5000 files do not appear to hang before the
+  // owner can walk away. Logical duplicate detection still runs after AI fills
+  // metadata; exact file-hash duplicate detection remains active for small
+  // batches where the extra work is acceptable.
+  const MAX_RECEIPTS_PER_UPLOAD = 5000;
+  const FAST_UPLOAD_THRESHOLD = 100;
+
   const handleUpload = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
     if (!loaded) { toast.info('يتم تحميل البيانات، أعد المحاولة بعد لحظة'); return; }
     const list = Array.from(files);
+    if (list.length > MAX_RECEIPTS_PER_UPLOAD) {
+      toast.error(`الحد الأقصى للدفعة الواحدة ${MAX_RECEIPTS_PER_UPLOAD} حوالة. قسّم الملفات ثم أعد المحاولة.`);
+      return;
+    }
+    const fastMode = list.length >= FAST_UPLOAD_THRESHOLD;
     setProcessing(true);
     startProgress(list.length);
-    uploadSource.current = 'رفع يدوي';
+    uploadSource.current = fastMode ? 'رفع سريع بالخلفية' : 'رفع يدوي';
     resetUploadStats();
     try {
-      await runConcurrent(list, 3, async (file) => {
+      await runConcurrent(list, fastMode ? 5 : 3, async (file) => {
         try {
-          // Hash the ORIGINAL bytes before compression — the strongest dedup
-          // signal (an identical re-upload is caught even with empty OCR fields).
-          const originalFileHash = await sha256OfBlob(file);
-          const dataUrl = await readAsDataUrl(file);
-          const fileHash = await sha256OfDataUrl(dataUrl);
+          // Fast mode: do the minimum required to persist the attachment and queue
+          // AI. No pre-hash and no compression here; the browser remains usable and
+          // the background engine fills fields + rechecks logical duplicates later.
+          // Small mode keeps hash/compression so exact duplicate detection remains
+          // strongest for ordinary uploads.
+          const originalFileHash = fastMode ? null : await sha256OfBlob(file);
+          const dataUrl = fastMode ? await fileToDataUrl(file) : await readAsDataUrl(file);
+          const fileHash = fastMode ? null : await sha256OfDataUrl(dataUrl);
           const newId = uid();
           await putFileData(newId, dataUrl);
-          window.dispatchEvent(new CustomEvent('aqar:receipt-blob-updated', { detail: { id: newId } }));
+          if (!fastMode) window.dispatchEvent(new CustomEvent('aqar:receipt-blob-updated', { detail: { id: newId } }));
           const newRow: Receipt = {
             id: newId,
             date: '',
@@ -840,7 +852,9 @@ export default function TransferReceipts() {
       if (s.duplicates > 0 || s.review > 0) {
         setTriage({ ...s, duplicateRows: [...s.duplicateRows] });
       } else {
-        toast.success(`تم رفع ${s.added} إيصال — جارٍ تحليلها بالذكاء الاصطناعي في الخلفية`);
+        toast.success(fastMode
+          ? `تم قبول ${s.added} حوالة للرفع السريع — التفريغ والفرز يعملان الآن في الخلفية`
+          : `تم رفع ${s.added} إيصال — جارٍ تحليلها بالذكاء الاصطناعي في الخلفية`);
       }
     }
   };

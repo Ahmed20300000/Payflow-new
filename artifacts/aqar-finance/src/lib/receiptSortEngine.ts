@@ -28,9 +28,11 @@ import {
   RECEIPTS_CHANGED_EVENT,
   type ReceiptRow,
 } from './receiptsStore';
-import { getFileData } from './fileDb';
+import { getFileData, putFileData } from './fileDb';
 import { extractReceiptFromDataUrl, smartReceiptName } from './receiptExtract';
 import { enrichSenderNames } from './enrichSenderNames';
+import { sha256OfDataUrl } from './receiptDedup';
+import { compressImage } from './imageUtils';
 
 export const RECEIPT_SORT_EVENT = 'aqar:receipt-sort';
 
@@ -101,12 +103,50 @@ function applyExtraction(row: ReceiptRow, ex: Partial<ReceiptRow>): ReceiptRow {
     recipientName:    row.recipientName    || ex.recipientName    || '',
     recipientAccount: row.recipientAccount || ex.recipientAccount || '',
     referenceNumber:  row.referenceNumber  || ex.referenceNumber  || '',
+    originalFileHash: row.originalFileHash || ex.originalFileHash,
+    fileHash:         row.fileHash         || ex.fileHash,
     aiStatus: 'done',
     aiAttemptedAt: new Date().toISOString(),
     aiError: undefined,
   };
   merged.documentName = smartReceiptName(merged);
   return merged;
+}
+
+async function dataUrlToFile(dataUrl: string, name: string): Promise<File> {
+  const res = await fetch(dataUrl);
+  const blob = await res.blob();
+  return new File([blob], name, { type: blob.type || '' });
+}
+
+function isImageDataUrl(dataUrl: string, name: string): boolean {
+  return /^data:image\//i.test(dataUrl) || /\.(jpe?g|png|gif|webp|bmp|heic|heif|tiff?|avif)$/i.test(name);
+}
+
+async function optimizeAndHashStoredReceipt(
+  row: ReceiptRow,
+  dataUrl: string,
+): Promise<{ dataUrl: string; fileHash?: string; originalFileHash?: string }> {
+  const originalFileHash = row.originalFileHash || (await sha256OfDataUrl(dataUrl)) || undefined;
+  let nextDataUrl = dataUrl;
+
+  // Fast uploads store originals immediately. The sorter/background folder now
+  // performs the expensive image compression and stored-hash work, then rewrites
+  // the blob to the smaller version before OCR. If compression fails, keep the
+  // original so no receipt is ever lost.
+  if (isImageDataUrl(dataUrl, row.documentName)) {
+    try {
+      const file = await dataUrlToFile(dataUrl, row.documentName);
+      const c = await compressImage(file, { maxWidth: 1600, maxHeight: 1600, quality: 0.78 });
+      nextDataUrl = c.base64;
+      if (nextDataUrl !== dataUrl) await putFileData(row.id, nextDataUrl);
+    } catch {
+      nextDataUrl = dataUrl;
+    }
+  }
+
+  const fileHash = row.fileHash || (await sha256OfDataUrl(nextDataUrl)) || undefined;
+  return { dataUrl: nextDataUrl, originalFileHash, fileHash };
 }
 
 /**
@@ -164,8 +204,13 @@ export async function runReceiptSort(): Promise<void> {
           // silently abandon real receipts during an outage). A *successful*
           // empty/non-receipt parse returns {} normally → marked 'done' (quota
           // safety, processed at most once).
-          const ex = await extractReceiptFromDataUrl(dataUrl, { throwOnFailure: true });
-          buffer.set(r.id, ex);
+          const prepared = await optimizeAndHashStoredReceipt(r, dataUrl);
+          const ex = await extractReceiptFromDataUrl(prepared.dataUrl, { throwOnFailure: true });
+          buffer.set(r.id, {
+            ...ex,
+            originalFileHash: prepared.originalFileHash,
+            fileHash: prepared.fileHash,
+          });
         }
       } catch {
         errors.set(r.id, 'فشل التحليل');
