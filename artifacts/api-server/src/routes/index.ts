@@ -13,6 +13,7 @@ import driveRouter from "./drive";
 import googleRouter from "./google";
 import beneficiariesRouter from "./beneficiaries";
 import loanObligationsRouter from "./loanObligations";
+import payflowCentralRouter from "./payflowCentral";
 import adminRouter from "./admin";
 import { requireAdmin } from "../lib/adminAuth";
 
@@ -30,6 +31,7 @@ router.use(financeRouter);
 router.use(aiRouter);
 router.use(beneficiariesRouter);
 router.use(loanObligationsRouter);
+router.use(payflowCentralRouter);
 
 // Owner login/logout/session — public so the client can authenticate.
 router.use(adminRouter);
